@@ -1,0 +1,8 @@
+version: 0.29.1
+files:
+  - url: RobinCrew-Setup.exe
+    sha512: XWkCnwrpaPAGWgsdDNsLYaCW6pG1SeD+IoOEKqK+arYjgxF1qwAbUmzPupH+XbuGkX6/xWcd8McSi5Pjo5+v3g==
+    size: 85163388
+path: RobinCrew-Setup.exe
+sha512: XWkCnwrpaPAGWgsdDNsLYaCW6pG1SeD+IoOEKqK+arYjgxF1qwAbUmzPupH+XbuGkX6/xWcd8McSi5Pjo5+v3g==
+releaseDate: '2026-12-30T16:43:59.025Z'

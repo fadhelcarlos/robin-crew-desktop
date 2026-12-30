@@ -1,0 +1,31 @@
+name: Put 0.29.1 together
+on: { push: { branches: ['make-0.29.1'] } }
+permissions: { contents: write }
+jobs:
+  whole:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: What is there already
+        run: |
+          mkdir -p before draft
+          gh release download v0.28.0 --repo "$R" --dir before -p 'RobinCrew-Setup.exe' -p 'node-*.pack' -p 'toolbox-*.pack'
+          for k in $(seq 1 60); do
+            rm -rf draft; mkdir draft
+            if gh release download v0.29.1 --repo "$R" --dir draft -p 'robin-crew-0.29.1.exe' -p 'service-1d5d3a7129812e2479ed.pack' -p 'latest.json'; then
+              if echo "fd12fc13fa3b87a5a31d13a80202848f8320d6072184a100a205ef6f1d7a4685  draft/robin-crew-0.29.1.exe" | sha256sum -c && [ "$(stat -c %s draft/service-1d5d3a7129812e2479ed.pack 2>/dev/null)" = 7155376 ] && [ -s draft/latest.json ]; then break; fi
+            fi
+            sleep 8
+          done
+          cp draft/robin-crew-0.29.1.exe draft/service-1d5d3a7129812e2479ed.pack pieces/
+      - name: Whole, and held to its bytes
+        run: |
+          node pieces.mjs together pieces before out
+          echo "9a8564bd77cbdfefc9a61b1e974e638f2236e7d0abde35b6cae1b26068097aeb  out/RobinCrew-Setup.exe" | sha256sum -c
+      - name: Given
+        run: |
+          gh release upload v0.29.1 out/RobinCrew-Setup.exe out/node-b6d237723876f87cfab3.pack out/toolbox-748ed9f452a084826669.pack out/latest.yml --repo "$R" --clobber
+          gh release edit v0.29.1 --repo "$R" --draft=false --latest
+          gh release view v0.29.1 --repo "$R" --json isDraft,assets --jq '.isDraft, (.assets[] | "\(.name) \(.size)")'
